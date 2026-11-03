@@ -1,0 +1,16 @@
+<form method="get" class="admin-story-filters">
+    <label>Category
+        <select name="category" data-auto-filter>
+            <option value="0"{% if not selected_category %} selected{% endif %}>All categories</option>
+            {% for category in categories %}<option value="{{ category.id }}"{% if selected_category == category.id %} selected{% endif %}>{{ category.name_som }} / {{ category.name_eng }}</option>{% endfor %}
+        </select>
+    </label>
+    <label>Date
+        <select name="sort" data-auto-filter>
+            <option value="newest"{% if selected_sort == 'newest' %} selected{% endif %}>Newest first</option>
+            <option value="oldest"{% if selected_sort == 'oldest' %} selected{% endif %}>Oldest first</option>
+        </select>
+    </label>
+    <button type="submit" class="btn btn-primary" title="Apply filters" aria-label="Apply filters"><i class="fas fa-filter" aria-hidden="true"></i></button>
+    <a href="{{ url_for(request.endpoint, category=0, sort='newest') }}" class="admin-icon-btn" title="Reset filters" aria-label="Reset filters"><i class="fas fa-undo" aria-hidden="true"></i></a>
+</form>

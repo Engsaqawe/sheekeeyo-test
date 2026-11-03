@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="so"{% if request.args.get('embed') == '1' %} class="reader-embedded-document"{% endif %}>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% set seo = page_metadata(story|default(none), current_category|default(none)) %}
+    <title>{% block title %}{{ seo.title }}{% endblock %}</title>
+    <meta name="description" content="{{ seo.description }}">
+    <meta name="robots" content="{{ seo.robots }}">
+    <link rel="canonical" href="{{ seo.canonical }}">
+    <meta property="og:site_name" content="Sheekeeye.com">
+    <meta property="og:title" content="{{ seo.title }}">
+    <meta property="og:description" content="{{ seo.description }}">
+    <meta property="og:type" content="{{ seo.type }}">
+    <meta property="og:url" content="{{ seo.canonical }}">
+    <meta name="twitter:card" content="{{ 'summary_large_image' if seo.image else 'summary' }}">
+    {% if seo.image %}<meta property="og:image" content="{{ seo.image }}">{% endif %}
+    {% if seo.schema['@graph'] %}<script type="application/ld+json">{{ seo.schema|tojson }}</script>{% endif %}
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- AOS -->
+    {% if request.args.get('embed') != '1' %}
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    {% endif %}
+    <!-- PDF support is loaded only when a reader requests a download. -->
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='20261006-reader-ready') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body data-reader-authenticated="{{ 'true' if current_user.is_authenticated else 'false' }}" data-reader-name="{{ current_user.full_name if current_user.is_authenticated else '' }}" data-reader-email="{{ current_user.email if current_user.is_authenticated else '' }}" class="dark-mode{% if request.args.get('embed') == '1' %} story-embedded{% endif %}">
+    <!-- Navbar -->
+    <nav class="navbar glass-nav">
+        <div class="container nav-container">
+            <a href="{{ url_for('public.home') }}" class="logo">Sheekeeye.com</a>
+            
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <div id="mobileHeaderCollections" class="mobile-header-collections" aria-label="Your story collections"></div>
+            <div id="headerSearch" class="header-search" hidden>
+                <button type="button" id="headerSearchToggle" class="nav-icon-btn" title="Search / Raadi" aria-label="Search / Raadi" aria-expanded="false" aria-controls="headerSearchForm"><i class="fas fa-search" aria-hidden="true"></i></button>
+                <form id="headerSearchForm" class="header-search-form" action="{{ url_for('public.search') }}" method="GET" role="search" hidden>
+                    <div class="header-search-field">
+                        <input id="headerSearchInput" class="search-input rotating-search" type="search" name="q" placeholder="Sheeko jacayl..." aria-label="Search / Raadi" required>
+                        <span class="search-placeholder" aria-hidden="true"></span>
+                        <button type="submit" class="search-btn" title="Search / Raadi" aria-label="Search / Raadi"><i class="fas fa-search" aria-hidden="true"></i></button>
+                    </div>
+                </form>
+            </div>
+            <div class="nav-right" id="navRight">
+                
+                <div class="nav-actions">
+                    <button id="viewFavoritesBtn" class="nav-icon-btn" title="Gabaahyada (Sheekooyinka aad xulatay)" aria-label="Sheekooyinka aad xulatay">
+                        <i class="fas fa-heart"></i>
+                        <span class="count-badge" id="favCount">0</span>
+                    </button>
+                    <button id="viewSavedBtn" class="nav-icon-btn" title="Sheekooyinka aad kaydisay" aria-label="Sheekooyinka aad kaydisay">
+                        <i class="fas fa-bookmark"></i>
+                        <span class="count-badge" id="saveCount">0</span>
+                    </button>
+                    
+                        <div class="user-profile" id="headerReaderAccount">
+                            {% if current_user.is_authenticated %}
+                            <button type="button" class="nav-icon-btn profile-btn" data-profile-toggle title="{{ current_user.full_name }}" aria-label="{{ current_user.full_name }}" aria-expanded="false" aria-controls="readerProfileMenu">
+                                <i class="fas fa-user-circle"></i>
+                                <span class="user-name-label">{{ current_user.username if current_user.is_admin else current_user.full_name }}</span>
+                            </button>
+                            {% else %}
+                            <a href="{{ url_for('public.login') }}" class="nav-icon-btn login-link" title="Login" aria-label="Login">
+                                <i class="fas fa-sign-in-alt" aria-hidden="true"></i>
+                            </a>
+                            {% endif %}
+                            <div class="profile-dropdown glass-card" id="readerProfileMenu"{% if not current_user.is_authenticated %} hidden{% endif %}>
+                                <a href="{{ url_for('public.logout') }}" class="dropdown-item">
+                                    <i class="fas fa-sign-out-alt"></i> Logout
+                                </a>
+                                {% if current_user.is_admin %}
+                                    <a href="{{ url_for('admin.dashboard') }}" class="dropdown-item">
+                                        <i class="fas fa-lock"></i> Admin
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                </div>
+                <a href="#" style="text-decoration: none;" class="nav-icon-btn header-read-books" title="Buugaag | Books">
+                    <i class="fas fa-book-reader"></i>
+                    <span class="lang-som">Buugaag</span>
+                    <span class="lang-eng" style="display: none; text-decoration: none;">Books</span>
+                </a>
+                <button id="randomStoryBtn" class="btn-gold btn-small btn-shine">
+                    <i class="fas fa-shuffle"></i>
+                    <span class="lang-som">Sheeko kadis ah</span>
+                    <span class="lang-eng" style="display: none;">Random story</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    {% block content %}{% endblock %}
+
+    <div class="floating-tools" aria-label="Quick actions">
+        <div class="floating-theme-control" id="floatingThemeControl">
+            <button type="button" id="floatingThemeBtn" class="floating-tool-btn floating-theme-btn" title="Choose theme" aria-label="Choose theme" aria-expanded="false" aria-controls="floatingThemeOptions">
+                <svg class="scroll-progress-ring" viewBox="0 0 52 52" aria-hidden="true">
+                    <circle class="scroll-progress-track" cx="26" cy="26" r="23"></circle>
+                    <circle class="scroll-progress-value" cx="26" cy="26" r="23"></circle>
+                </svg>
+                <i class="fas fa-palette" aria-hidden="true"></i>
+            </button>
+            <div id="floatingThemeOptions" class="floating-theme-options" role="group" aria-label="Themes" hidden>
+                <button type="button" class="theme-btn" data-theme="light" title="Light Mode" aria-label="Light Mode"><i class="fas fa-sun" aria-hidden="true"></i></button>
+                <button type="button" class="theme-btn" data-theme="dark" title="Dark Mode" aria-label="Dark Mode"><i class="fas fa-moon" aria-hidden="true"></i></button>
+                <button type="button" class="theme-btn" data-theme="dark-blue" title="Dark Blue" aria-label="Dark Blue"><i class="fas fa-palette" aria-hidden="true"></i></button>
+            </div>
+        </div>
+        <select id="languageSelect" class="floating-language-select" aria-label="Language / Luqadda">
+            <option value="som">Soomaali</option>
+            <option value="eng">English</option>
+        </select>
+        <button type="button" id="floatingLanguageBtn" class="floating-tool-btn floating-language-btn" title="Change language" aria-label="Change language">
+            <svg class="scroll-progress-ring" viewBox="0 0 52 52" aria-hidden="true">
+                <circle class="scroll-progress-track" cx="26" cy="26" r="23"></circle>
+                <circle id="scrollProgressCircle" class="scroll-progress-value" cx="26" cy="26" r="23"></circle>
+            </svg>
+            <i class="fas fa-globe" aria-hidden="true"></i>
+            <span id="floatingLangCode">SO</span>
+        </button>
+        <a class="floating-tool-btn floating-whatsapp-btn" href="https://wa.me/252684421687" target="_blank" rel="noopener noreferrer" title="WhatsApp admin" aria-label="WhatsApp admin">
+            <svg class="scroll-progress-ring" viewBox="0 0 52 52" aria-hidden="true">
+                <circle class="scroll-progress-track" cx="26" cy="26" r="23"></circle>
+                <circle class="scroll-progress-value" cx="26" cy="26" r="23"></circle>
+            </svg>
+            <i class="fab fa-whatsapp" aria-hidden="true"></i>
+        </a>
+    </div>
+
+    <!-- SIDE PANEL (Sheekooyinka aad xulatay/Saved) -->
+    <div id="sidePanel" class="side-panel">
+        <div class="panel-header glass-card">
+            <h3 id="panelTitle">
+                <span class="lang-som">Liiskaaga</span>
+                <span class="lang-eng" style="display: none;">Your Collection</span>
+            </h3>
+            <button id="closePanelBtn" class="close-btn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="panel-content" id="panelContent">
+            <!-- Items injected via JS -->
+            <div class="empty-state">
+                <i class="fas fa-layer-group"></i>
+                <p>
+                    <span class="lang-som">Wali waxba kuma jiraan.</span>
+                    <span class="lang-eng" style="display: none;">Nothing here yet.</span>
+                </p>
+            </div>
+        </div>
+    </div>
+    <div id="panelOverlay" class="panel-overlay"></div>
+
+    <!-- PREMIUM FOOTER -->
+    <footer class="site-footer" data-aos="fade-up" data-aos-duration="800">
+        <div class="container">
+            <div class="footer-grid">
+                <!-- Brand Col -->
+                <div class="footer-col brand-col">
+                    <div class="footer-logo">Sheekeeye.com</div>
+                    <p class="footer-description">
+                        <span class="lang-som">Hanti dhaqameed oo sheekooyinka afka Soomaaliga lagu ilaaliyo.</span>
+                        <span class="lang-eng" style="display: none;">Preserving Somali oral heritage through timeless stories.</span>
+                    </p>
+                    <div class="cultural-quote">
+                        <i class="fas fa-feather-alt gold-icon"></i>
+                        <span class="lang-som">"Sheeko kasta waa dahab."</span>
+                        <span class="lang-eng" style="display: none;">"Every story is gold."</span>
+                    </div>
+                    <a class="footer-developer" href="https://engsaqawe.com" target="_blank" rel="noopener noreferrer">
+                        <img src="{{ developer_image_url }}" alt="Eng Saqawe" width="56" height="56" loading="lazy" decoding="async">
+                        <span><small>Developer</small><strong>Eng Saqawe</strong><span>Nuur Cali Saqawe</span><span>engsaqawe.com <i class="fas fa-external-link-alt" aria-hidden="true"></i></span></span>
+                    </a>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="footer-col links-col">
+                    <h4 class="footer-title">
+                        <span class="lang-som">Xiriirinta Degdegga</span>
+                        <span class="lang-eng" style="display: none;">Quick Links</span>
+                    </h4>
+                    <ul class="footer-links">
+                        <li><a href="{{ url_for('public.home') }}" class="footer-link"><span class="lang-som">Bogga Hore</span><span class="lang-eng" style="display: none;">Home</span></a></li>
+                        <li><a href="{{ url_for('public.home') }}#stories" class="footer-link"><span class="lang-som">Sheekooyinka</span><span class="lang-eng" style="display: none;">All Stories</span></a></li>
+                        <li><a href="{{ url_for('public.home') }}#featured" class="footer-link"><span class="lang-som">Sheekooyinka Caanka</span><span class="lang-eng" style="display: none;">Featured Stories</span></a></li>
+                        <li><a href="{{ url_for('public.about') }}" class="footer-link"><span class="lang-som">Ku saabsan Sheekeeye</span><span class="lang-eng" style="display: none;">About Sheekeeye</span></a></li>
+                    </ul>
+                    <h4 class="footer-title footer-projects-title"><span class="lang-som">Mashaariic kale</span><span class="lang-eng" style="display:none;">Other Projects</span></h4>
+                    <ul class="footer-links">
+                        <li><a class="footer-link" href="https://naadigaardaydahsf.com/" target="_blank" rel="noopener noreferrer">naadigaardaydahsf.com</a></li>
+                        <li><a class="footer-link" href="https://engsaqawe.com/" target="_blank" rel="noopener noreferrer">engsaqawe.com</a></li>
+                        <li><a class="footer-link" href="https://findphotos.com/" target="_blank" rel="noopener noreferrer">findphotos.com</a></li>
+                    </ul>
+                </div>
+
+                <!-- Categories -->
+                <div class="footer-col categories-col">
+                    <h4 class="footer-title">
+                        <span class="lang-som">Qaybaha</span>
+                        <span class="lang-eng" style="display: none;">Categories</span>
+                    </h4>
+                    <ul class="footer-links">
+                        {% for category in footer_categories %}
+                        <li><a href="{{ url_for('public.category_page', slug=category.slug) }}" data-category-link class="footer-link"><i class="fas {{ category_icons.get(category.name_som, 'fa-tag') }}" aria-hidden="true"></i> <span class="lang-som">{{ category.name_som }}</span><span class="lang-eng" style="display: none;">{{ category.name_eng }}</span></a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Newsletter -->
+                <div class="footer-col newsletter-col">
+                    <h4 class="footer-title">
+                        <span class="lang-som">Nala soo xiriir</span>
+                        <span class="lang-eng" style="display: none;">Contact Us</span>
+                    </h4>
+                    <p class="newsletter-text">
+                        <span class="lang-som">Farriintaada</span>
+                        <span class="lang-eng" style="display: none;">Your message</span>
+                    </p>
+                    <form class="contact-form" id="contactForm" action="{{ url_for('interaction.send_contact_message') }}" method="post">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <label for="contactEmail">Iimayl</label>
+                        <input id="contactEmail" name="email" type="email" maxlength="120" autocomplete="email" required>
+                        <label for="contactMessage">Farriin</label>
+                        <textarea id="contactMessage" name="message" rows="3" maxlength="250" aria-describedby="contactCharacterCount" required></textarea>
+                        <div class="contact-limit"><progress id="contactProgress" max="250" value="0" aria-label="Message character limit"></progress><span id="contactCharacterCount">0 / 250</span></div>
+                        <button type="submit" class="btn-gold btn-small" title="Dir farriinta" aria-label="Dir farriinta"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
+                        <p id="contactStatus" role="status" aria-live="polite"></p>
+                    </form>
+                    <div class="footer-social">
+                        <a href="https://www.facebook.com/share/14wGcwB8Cyd/?mibextid=wwXIfr" aria-label="Facebook" title="Facebook" class="social-link" target="_blank" rel="noopener noreferrer"><i class="fab fa-facebook-f"></i></a>
+                        <a href="https://github.com/Engsaqawe" aria-label="GitHub" title="GitHub" class="social-link" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i></a>
+                        <a href="https://www.youtube.com/@Engsaqawe" aria-label="YouTube" title="YouTube" class="social-link" target="_blank" rel="noopener noreferrer"><i class="fab fa-youtube"></i></a>
+                        <a href="https://www.linkedin.com/in/engsaqawe" aria-label="LinkedIn" title="LinkedIn" class="social-link" target="_blank" rel="noopener noreferrer"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Bar -->
+            <div class="footer-bottom">
+                <div class="bottom-left">
+                    <p class="copyright">
+                        © {{ current_year }} Sheekeeye.com –
+                        <span class="lang-som">Dhaqankaaga, Luqaddaada.</span>
+                        <span class="lang-eng" style="display: none;">Your Culture, Your Language.</span>
+                    </p>
+                    <span class="made-with">Developed by <a href="https://engsaqawe.com" class="footer-bottom-link" target="_blank" rel="noopener noreferrer">engsaqawe</a></span>
+                </div>
+                <div class="bottom-right">
+                    <a href="{{ url_for('admin.login') }}" class="footer-bottom-link"><i class="fas fa-lock" aria-hidden="true"></i> Admin Login</a>
+                    <a href="{{ url_for('public.privacy_policy') }}" class="footer-bottom-link" data-legal-link>Privacy Policy</a>
+                    <a href="{{ url_for('public.terms') }}" class="footer-bottom-link" data-legal-link>Terms</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-pattern"></div>
+    </footer>
+
+    <dialog id="storyReader" class="story-reader" aria-label="Story reader">
+        <div class="story-reader-toolbar">
+            <button type="button" id="closeStoryReader" class="action-btn" title="Close story" aria-label="Close story" autofocus>
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+        </div>
+        <span id="storyReaderStatus" role="status"></span>
+        <iframe id="storyReaderFrame" class="story-reader-frame" title="Story reader" allow="clipboard-write; web-share"></iframe>
+    </dialog>
+
+    <dialog id="readerAuthDialog" class="reader-auth-dialog" aria-labelledby="readerAuthTitle">
+        <button type="button" id="readerAuthClose" class="reader-auth-close" title="Xir" aria-label="Xir"><i class="fas fa-times" aria-hidden="true"></i></button>
+        <h2 id="readerAuthTitle">Is diiwaangeli</h2>
+        <form id="readerAuthForm">
+            <div id="readerIdentityFields">
+                <label id="readerNameField">Magaca
+                    <input id="readerAuthName" type="text" autocomplete="name" maxlength="30">
+                </label>
+                <label>Iimayl
+                    <input id="readerAuthEmail" type="email" autocomplete="email" maxlength="120" required>
+                </label>
+            </div>
+            <label id="readerCodeField" hidden>Koodhka
+                <input id="readerAuthCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6">
+            </label>
+            <p id="readerAuthMessage" role="status" aria-live="polite"></p>
+            <button type="submit" id="readerAuthSubmit" class="btn-gold">Is diiwaangeli</button>
+            <button type="button" id="readerAuthSwitch" class="reader-auth-switch">Soo gal</button>
+            <button type="button" id="readerAuthResend" class="reader-auth-switch" hidden>Koodh kale</button>
+        </form>
+    </dialog>
+
+    <!-- Scripts -->
+    <dialog id="dislikeReasonDialog" class="reader-auth-dialog" aria-labelledby="dislikeReasonTitle">
+        <button type="button" class="reader-auth-close" id="dislikeReasonClose" aria-label="Xir" title="Xir"><i class="fas fa-times" aria-hidden="true"></i></button>
+        <h2 id="dislikeReasonTitle">Noo sheeg sababta</h2>
+        <form id="dislikeReasonForm">
+            <label for="dislikeReason">Sababta (ikhtiyaari)</label>
+            <textarea id="dislikeReason" rows="3" maxlength="1000"></textarea>
+            <button type="submit" class="btn-gold">Dir</button>
+            <button type="button" id="dislikeReasonSkip" class="reader-auth-switch">Ka gudub</button>
+        </form>
+    </dialog>
+    {% if request.args.get('embed') != '1' %}<script defer src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>{% endif %}
+    <script>window.readerMessages = {{ reader_messages|tojson }};</script>
+    <script defer src="{{ url_for('static', filename='js/reader-ui.js', v='20261005-r4') }}"></script>
+    <script defer src="{{ url_for('static', filename='js/main.js', v='20261006-reader-ready') }}"></script>
+    <script defer src="{{ url_for('static', filename='js/mobile-story.js', v='20261006-reader-ready') }}"></script>
+    <script defer src="{{ url_for('static', filename='js/reader-auth.js', v='20261005-r3') }}"></script>
+    <script defer src="{{ url_for('static', filename='js/reader-feedback.js') }}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

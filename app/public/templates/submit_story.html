@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Add Story - Sheekeeye.com{% endblock %}
+
+{% block content %}
+<main class="submit-story-page">
+    <div class="container submit-story-container">
+        <section class="submit-story-card glass-card" data-aos="fade-up">
+            <a href="{{ url_for('public.home') }}" class="story-form-close" title="Close story form" aria-label="Close story form"><i class="fas fa-times" aria-hidden="true"></i></a>
+            <div class="submit-story-copy">
+                <h1>
+                    <span class="lang-som">Ku dar sheeko</span>
+                    <span class="lang-eng" style="display: none;">Add a story</span>
+                </h1>
+                <p>
+                    <span class="lang-som">Soo dir sheekadaada. Admin ayaa dib u eegi doona, sawir iyo faahfaahinta dhammeystiri doona, kadibna daabici doona.</span>
+                    <span class="lang-eng" style="display: none;">Send your story for review. The admin will edit it, add a thumbnail and details, then publish it.</span>
+                </p>
+                {% if submitted %}
+                <div class="submission-success">
+                    <i class="fas fa-check-circle" aria-hidden="true"></i>
+                    <span class="lang-som">Sheekadaadu waxay ku jirtaa dib u eegis.</span>
+                    <span class="lang-eng" style="display: none;">Your story is under review.</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <div id="storyAccessGate"{% if current_user.is_authenticated %} hidden{% endif %}>
+                <button type="button" class="btn-gold" data-story-access><i class="fas fa-envelope" aria-hidden="true"></i> Sii wad</button>
+            </div>
+            <form action="{{ url_for('public.submit_story') }}" method="POST" enctype="multipart/form-data" class="reader-story-form"{% if not current_user.is_authenticated %} hidden{% endif %}>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-row">
+                    <label for="first_name">
+                        <span class="lang-som">Magaca</span>
+                        <span class="lang-eng" style="display: none;">Name</span>
+                    </label>
+                    <input id="first_name" name="author_name" type="text" maxlength="30" value="{{ current_user.full_name if current_user.is_authenticated else '' }}" required>
+                </div>
+                <div class="form-row">
+                    <label for="email">
+                        <span class="lang-som">Iimayl</span>
+                        <span class="lang-eng" style="display: none;">Iimayl</span>
+                    </label>
+                    <input id="email" type="email" value="{{ current_user.email if current_user.is_authenticated else '' }}" readonly>
+                </div>
+                <div class="form-row">
+                    <label for="author_title">Darajadaada (Ikhtiyaari)</label>
+                    <input id="author_title" name="author_title" type="text" maxlength="50" placeholder="BSc Nursing, University of Somalia">
+                </div>
+                <div class="form-row">
+                    <label for="author_image">Sawirkaaga (Ikhtiyaari)</label>
+                    <input id="author_image" name="author_image" type="file" accept="image/jpeg,image/png,image/webp">
+                </div>
+                <div class="form-row">
+                    <label for="story_body">
+                        <span class="lang-som">Qoraalka sheekada</span>
+                        <span class="lang-eng" style="display: none;">Story body</span>
+                    </label>
+                    <textarea id="story_body" name="story_body" rows="10" required></textarea>
+                </div>
+                <button type="submit" class="btn-gold btn-shine">
+                    <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                    <span class="lang-som">Dir sheekada</span>
+                    <span class="lang-eng" style="display: none;">Publish</span>
+                </button>
+                <p id="storySubmissionMessage" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+    </div>
+</main>
+{% endblock %}

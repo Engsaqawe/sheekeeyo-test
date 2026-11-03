@@ -1,0 +1,8 @@
+<div class="admin-form-grid admin-author-grid">
+    <div>{{ form.submitter_name.label }}{{ form.submitter_name() }}</div>
+    <div>{{ form.submitter_title.label }}{{ form.submitter_title() }}</div>
+    <div>{{ form.author_image.label }}{{ form.author_image(accept='image/jpeg,image/png,image/webp') }}</div>
+</div>
+{% if story is defined and story.submitter_image %}
+<img src="{{ url_for('static', filename='uploads/' + story.submitter_image) }}" alt="Author profile picture" width="48" height="48" style="object-fit:cover;border-radius:50%;margin-bottom:16px;">
+{% endif %}

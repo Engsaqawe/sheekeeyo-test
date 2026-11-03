@@ -1,0 +1,97 @@
+{% extends "base_admin.html" %}
+
+{% block content %}
+<div class="card">
+    <h1>Edit Story</h1>
+    <form id="storyForm" method="POST" enctype="multipart/form-data">
+        {{ form.hidden_tag() }}
+        {% include '_author_fields.html' %}
+        {% for field in form %}
+            {% for error in field.errors %}
+                <p role="alert">{{ field.label.text }}: {{ error }}</p>
+            {% endfor %}
+        {% endfor %}
+        
+        <div class="admin-form-grid">
+            <div>
+                {{ form.content_som.label }}
+                {{ form.content_som(rows=10) }}
+            </div>
+            <div>
+                {{ form.content_eng.label }}
+                {{ form.content_eng(rows=10) }}
+            </div>
+        </div>
+
+        <div class="admin-form-grid admin-form-grid-three">
+            <div>
+                {{ form.category_id.label }}
+                {{ form.category_id() }}
+            </div>
+            <div>
+                {{ form.status.label }}
+                {{ form.status() }}
+            </div>
+            <div>
+                {{ form.image.label }}
+                {{ form.image() }}
+                {% if story.image %}
+                    <p style="font-size: 12px; color: #666; margin-top: 5px;">Current image: {{ story.image }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="admin-form-actions">
+            <button type="submit" class="btn btn-primary" style="width: 200px;">Update Story</button>
+            <a href="{{ url_for('admin.manage_stories') }}" class="btn card" style="width: 150px; text-align: center;">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById('nav-stories').classList.add('active');
+    
+    document.getElementById('storyForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        const submitButton = this.querySelector('button[type="submit"]');
+        if (submitButton.disabled) return;
+        submitButton.disabled = true;
+        submitButton.setAttribute('aria-busy', 'true');
+        submitButton.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Saving...';
+        
+        fetch(window.location.href, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(async res => {
+            const data = await res.json();
+            if (!res.ok) throw data;
+            return data;
+        })
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                window.location.href = "{{ url_for('admin.manage_stories') }}";
+            } else {
+                alert(data.message || "Error updating story.");
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            const errors = err && err.errors ? Object.values(err.errors).flat().join("\n") : "";
+            alert(errors || err.message || "Unable to save. Please try again.");
+        })
+        .finally(() => {
+            submitButton.disabled = false;
+            submitButton.removeAttribute('aria-busy');
+            submitButton.textContent = 'Update Story';
+        });
+    });
+</script>
+{% endblock %}

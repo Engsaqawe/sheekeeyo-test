@@ -1,0 +1,23 @@
+venv/
+__pycache__/
+*.py[cod]
+output/*.png
+output/playwright/
+.env
+.env.*
+!.env.production.example
+instance/*.db
+*.sql
+*.zip
+hosted ready/
+
+
+
+.env
+.env.*
+!.env.example
+venv/
+__pycache__/
+*.pyc
+*.sqlite3
+instance/

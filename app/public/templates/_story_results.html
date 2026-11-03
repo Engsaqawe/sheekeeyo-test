@@ -1,0 +1,96 @@
+    <section class="stories-section">
+        <div class="container">
+            <h2 class="section-title" id="stories" data-aos="fade-up">
+            {% if current_category %}
+                <span class="lang-som">{{ current_category.name_som }}</span>
+                <span class="lang-eng" style="display: none;">{{ current_category.name_eng }}</span>
+            {% else %}
+                <span class="lang-som">Dhammaan sheekooyinka</span>
+                <span class="lang-eng" style="display: none;">All stories</span>
+            {% endif %}
+        </h2>
+
+        <!-- Category Navigation -->
+        {% set icon_map = {
+            'Jacayl': 'fa-heart',
+            'Waxbarasho': 'fa-book',
+            'Halyeeyo': 'fa-crown',
+            'Qosol': 'fa-laugh-squint',
+            'Qisooyin': 'fa-scroll',
+            'Maahmaahyo': 'fa-comments',
+            'Dilemma': 'fa-question-circle',
+            'Mushkilad': 'fa-exclamation-triangle', 'Diini': 'fa-mosque', 'Xikmad': 'fa-lightbulb'
+        } %}
+        <div class="category-nav" data-aos="fade-up" data-aos-delay="100">
+            <a href="{{ url_for('public.home') }}" class="cat-pill {% if not current_category %}active{% endif %}">
+                <i class="fas fa-th-large"></i>
+                <span class="lang-som">Dhammaan</span>
+                <span class="lang-eng" style="display: none;">All</span>
+            </a>
+            {% for cat in categories %}
+            <a href="{{ url_for('public.category_page', slug=cat.slug) }}" data-category-link class="cat-pill {% if current_category and current_category.id == cat.id %}active{% endif %}">
+                <i class="fas {{ icon_map.get(cat.name_som, 'fa-tag') }}"></i>
+                <span class="lang-som">{{ cat.name_som }}</span>
+                <span class="lang-eng" style="display: none;">{{ cat.name_eng }}</span>
+            </a>
+            {% endfor %}
+        </div>
+
+        <div class="card-grid" id="storyGrid" aria-live="polite" aria-atomic="false">
+                {% for story in stories %}
+                <div class="story-card glass-card float-animation {% if loop.index > 6 %}hidden-story{% endif %}" 
+                     data-aos="fade-up" 
+                     data-aos-delay="{{ loop.index * 100 if loop.index <= 6 else 0 }}"
+                     {% if loop.index > 6 %}style="display: none;"{% endif %}>
+                    <div class="card-img">
+                    {% if story.category %}
+                        <div class="category-badge">
+                            <span class="lang-som">{{ story.category.name_som }}</span>
+                            <span class="lang-eng" style="display: none;">{{ story.category.name_eng }}</span>
+                        </div>
+                    {% endif %}
+                    {% if story.image_url %}<img src="{{ story.image_url }}" alt="{{ story.title_eng }}" loading="lazy" decoding="async">{% endif %}
+                    
+                    <!-- Social Interaction Overlay -->
+                    <div class="social-actions">
+                        <button class="action-btn fav-btn" data-id="{{ story.id }}" title="Favorite">
+                            <i class="far fa-heart"></i>
+                        </button>
+                        <button class="action-btn save-btn" data-id="{{ story.id }}" title="Save">
+                            <i class="far fa-bookmark"></i>
+                        </button>
+                        <button class="action-btn download-btn" data-id="{{ story.id }}" title="Download">
+                            <i class="fas fa-download"></i>
+                        </button>
+                    </div>
+                    </div>
+                    <div class="card-content">
+                        {% include '_story_excerpt.html' %}
+                    </div>
+                    {% include "_story_meta.html" %}
+                </div>
+                {% else %}
+                <div class="category-empty-state">
+                    <p>
+                        <span class="lang-som">Weli {{ current_category.name_som|lower if current_category else 'sheekooyin' }} ma jiraan.</span>
+                        <span class="lang-eng" style="display: none;">{{ 'No ' + current_category.name_eng|lower + ' stories yet.' if current_category else 'No stories yet.' }}</span>
+                    </p>
+                    <a href="{{ url_for('public.submit_story') }}" class="btn-gold btn-small">
+                        <i class="fas fa-circle-plus" aria-hidden="true"></i>
+                        <span class="lang-som">Ku dar sheeko</span>
+                        <span class="lang-eng" style="display: none;">Add a story</span>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+            
+            {% if stories|length > 6 %}
+            <div style="text-align: center; margin-top: 40px;">
+                <button id="toggleStoriesBtn" class="btn-gold">
+                    <span class="lang-som">Aqri sheekooyinka dhan</span>
+                    <span class="lang-eng" style="display: none;">See all stories</span>
+                </button>
+            </div>
+            {% endif %}
+        </div>
+    </section>

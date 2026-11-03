@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 997.71 704.57">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: none;
+        stroke: #d4af35;
+        stroke-linecap: round;
+        stroke-width: 6px;
+      }
+
+      .cls-2 {
+        fill: url(#linear-gradient-2);
+      }
+
+      .cls-3 {
+        fill: #fff;
+        stroke: #0c8087;
+        stroke-width: 7px;
+      }
+
+      .cls-4 {
+        stroke: #39bebb;
+        stroke-miterlimit: 10;
+      }
+
+      .cls-4, .cls-5 {
+        fill: #fffdf8;
+      }
+
+      .cls-6 {
+        fill: url(#linear-gradient);
+      }
+    </style>
+    <linearGradient id="linear-gradient" x1="-1881.77" y1="885.41" x2="-1880.22" y2="883.86" gradientTransform="translate(583606.79 274589.32) scale(310 -310)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#38bebb"/>
+      <stop offset="1" stop-color="#0c8087"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-2" x1="-1874.38" y1="888.85" x2="-1872.51" y2="886.99" gradientTransform="translate(300274.5 123719.39) scale(160 -139)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f4d46a"/>
+      <stop offset="1" stop-color="#d4af35"/>
+    </linearGradient>
+  </defs>
+  <rect class="cls-6" x="210.04" y="63.46" width="577.64" height="577.64" rx="288.82" ry="288.82"/>
+  <circle class="cls-5" cx="498.86" cy="342.97" r="208.7"/>
+  <path class="cls-2" d="M362.83,233.03c0-36.03,18.01-54.04,54.04-54.04h190.06c36.03,0,54.04,18.01,54.04,54.04v100.62c0,36.03-18.01,54.04-54.04,54.04h-104.35l-65.22,50.31v-50.31h-20.5c-36.03,0-54.04-18.01-54.04-54.04v-100.62Z"/>
+  <path class="cls-3" d="M344.2,352.29c49.69-22.36,98.76-19.88,147.21,7.45v134.16c-48.45-29.81-97.52-35.4-147.21-16.77v-124.85Z"/>
+  <path class="cls-3" d="M653.52,352.29c-49.69-22.36-98.76-19.88-147.21,7.45v134.16c48.45-29.81,97.52-35.4,147.21-16.77v-124.85Z"/>
+  <path class="cls-1" d="M498.86,359.74v134.16M379.6,387.69c33.54-12.42,63.35-11.18,89.44,3.73M379.6,419.37c32.3-11.18,62.11-9.94,89.44,3.73M618.11,387.69c-33.54-12.42-63.35-11.18-89.44,3.73M618.11,419.37c-32.3-11.18-62.11-9.94-89.44,3.73"/>
+  <polygon class="cls-4" points="512.31 227.98 527.31 258.53 561.57 263.59 560.95 264.84 537.21 288.32 542.94 322.8 512.03 306.73 480.86 322.8 486.59 288.32 462.85 264.84 462.23 263.59 496.49 258.53 511.39 228.51 512.31 227.98"/>
+</svg>

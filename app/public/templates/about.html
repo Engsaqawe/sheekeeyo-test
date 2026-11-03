@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}{{ seo.title }}{% endblock %}
+
+{% block content %}
+    <section class="about-section" style="margin-top: 100px;">
+        <div class="container">
+            <h1>Ku saabsan Sheekeeye.com</h1>
+            <p>Sheekeeye.com waa madal lagu akhristo laguna wadaago sheekooyin Soomaali ah.
+                Halkan waxaad ka heli kartaa sheeko jacayl, sheeko diini ah, qosol, xikmad
+                iyo sheekooyin ku saabsan hiddaha iyo dhaqanka Soomaaliyeed.</p>
+            <h2>Nuur Cali Saqawe (Eng Saqawe)</h2>
+            <p>Sheekeeye.com waxaa horumariyey Nuur Cali Saqawe, oo loo yaqaan Eng Saqawe.
+                Wax badan ka ogow <a href="https://engsaqawe.com" rel="noopener noreferrer">engsaqawe.com</a>.</p>
+            <p><a href="{{ url_for('public.home') }}#stories">Akhri sheekooyinka Soomaaliga</a></p>
+        </div>
+    </section>
+{% endblock %}

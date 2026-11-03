@@ -1,0 +1,39 @@
+{% extends "legal_page.html" %}
+{% set legal_title = 'Terms of Use' %}
+{% set legal_title_som = 'Shuruudaha Isticmaalka' %}
+{% block legal_body %}
+<div class="lang-eng" style="display: none;">
+    <p>These draft terms describe the proposed rules for using Sheekeeye.com, a platform for Somali stories and cultural expression. They are awaiting the operator's review.</p>
+    <h2>Using the service</h2>
+    <p>Use the website lawfully and respectfully. Do not harass others, post hateful threats, impersonate someone, publish private information without permission, send spam, or interfere with the website. Keep account details accurate and your password private.</p>
+    <h2>Stories and comments you submit</h2>
+    <p>Submit only content you created or have permission to share. Give appropriate credit and do not falsely claim authorship of traditional stories or another person's work. You retain your rights in your original work. The proposed publication permission is non-exclusive and limited to storing, reviewing, formatting, displaying, and promoting your submission on Sheekeeye.com with appropriate attribution; it does not transfer ownership.</p>
+    <h2>Review and moderation</h2>
+    <p>Submitted stories are reviewed before publication. Submission does not guarantee publication. Administrators may correct formatting, request changes, decline a submission, or remove material that violates these rules or another person's rights. Comments may be moderated. Keep your own copy of any submission.</p>
+    <h2>Reading, copying, downloading, and sharing</h2>
+    <p>Reading and personal offline use are encouraged. Copy and download buttons do not give permission to sell, republish, or claim ownership of someone else's work. Obtain any necessary permission for reuse and preserve attribution. Sharing a story link allows others to read it on the website.</p>
+    <h2>Privacy and external services</h2>
+    <p>See our <a href="{{ url_for('public.privacy_policy') }}">Privacy Policy</a> for information about accounts, public content, cookies, and browser storage. External links and device sharing destinations have their own policies.</p>
+    <h2>Availability and content</h2>
+    <p>Stories may contain fiction, personal opinions, or historical recollections and are not professional advice. We may update features or interrupt access for maintenance. We do not promise uninterrupted availability or the accuracy of every contribution. Nothing in these terms is intended to remove rights that applicable law does not allow to be excluded.</p>
+    <h2>Reports and changes</h2>
+    <p>Reports about copyright, abusive content, or account concerns should identify the relevant story and explain the issue. The operator's identity, contact details, applicable jurisdiction, and final effective date remain to be confirmed during review. Updated terms will be posted with a revised date.</p>
+</div>
+<div class="lang-som">
+    <p>Kuwani waa shuruudo qabyo-qoraal ah oo ku saabsan isticmaalka Sheekeeye.com, madal loogu talagalay sheekooyinka iyo dhaqanka Soomaalida. Maamulka ayaa dib u eegi doona.</p>
+    <h2>Isticmaalka madasha</h2>
+    <p>U isticmaal website-ka si sharci ah oo ixtiraam leh. Ha dhibin dadka, ha faafin hanjabaad, ha iska dhigin qof kale, ha wadaagin xog gaar ah fasax la'aan, hana dirin spam ama carqaladayn website-ka. Ilaali erayga sirta ah iyo saxnaanta xogta akoonkaaga.</p>
+    <h2>Sheekooyinka iyo faallooyinka</h2>
+    <p>Soo gudbi qoraal aad leedahay ama aad fasax u haysato. Xus cidda iska leh; ha sheegan sheeko dhaqameed ama shaqo qof kale. Xuquuqda qoraalkaaga asalka ah adigaa leh. Fasaxa daabacaadda ee la soo jeediyay wuxuu ku kooban yahay kaydinta, dib u eegista, qaabaynta, bandhigga iyo soo bandhigista qoraalkaaga ee Sheekeeye.com iyadoo qoraaga la xusayo; lahaanshaha lama wareejinayo.</p>
+    <h2>Dib u eegista</h2>
+    <p>Sheekooyinka waa la eegaa ka hor daabacaadda. Soo gudbintu ma dammaanad qaadayso daabacaad. Maamulku wuxuu sixi karaa qaabka, codsan karaa isbeddel, diidi karaa ama ka saari karaa qoraal jebiya shuruudaha ama xuquuqda dadka kale. Faallooyinka waa la maamuli karaa. Hayso nuqul qoraalkaaga ah.</p>
+    <h2>Akhriska iyo wadaagista</h2>
+    <p>Akhriska iyo isticmaalka shakhsiga ah waa la dhiirrigeliyaa. Badhannada koobiyeeynta iyo soo dejintu ma bixiyaan fasax lagu iibiyo, dib loogu daabaco ama lagu sheegto shaqada qof kale. Hel fasaxa loo baahan yahay oo xus qoraaga. Wadaagista xiriirku waxay dadka u oggolaanaysaa inay sheekada website-ka ka akhriyaan.</p>
+    <h2>Asturnaanta</h2>
+    <p>Akhri <a href="{{ url_for('public.privacy_policy') }}">Siyaasadda Asturnaanta</a> si aad u ogaato xogta akoonka, qoraallada dadweynaha iyo kaydka browser-ka. Adeegyada dibaddu waxay leeyihiin siyaasado u gaar ah.</p>
+    <h2>Helitaanka adeegga</h2>
+    <p>Sheekooyinku waxay noqon karaan mala-awaal, aragti ama xusuus taariikheed mana aha talo xirfadeed. Adeegga waa la cusboonaysiin karaa ama dayactir ayaa hakad gelin kara. Ma dammaanad qaadno helitaan joogto ah ama saxnaanta qoraal kasta. Xuquuqda sharcigu ilaaliyo kama saarayno shuruudahan.</p>
+    <h2>Cabashooyinka iyo isbeddellada</h2>
+    <p>Cabasho xuquuq, qoraal dhib leh ama akoon waa inay tilmaantaa sheekada iyo dhibaatada. Magaca maamulka, xiriirka, sharciga khuseeya iyo taariikhda kama dambaysta ah waxaa la xaqiijin doonaa inta dib loo eegayo. Isbeddellada waxaa lagu muujin doonaa taariikh cusub.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}404 - Bogga lama helin | Page Not Found{% endblock %}
+
+{% block content %}
+<section class="error-page" style="padding: 100px 0; text-align: center;">
+    <div class="container" data-aos="fade-up">
+        <h1 style="font-size: 6rem; color: var(--accent-gold);">404</h1>
+        <h2 class="section-title">
+            <span class="lang-som">Bogga lama helin</span>
+            <span class="lang-eng" style="display: none;">Page Not Found</span>
+        </h2>
+        <p style="margin-bottom: 2rem;">
+            <span class="lang-som">Waan ka xunnahay, boggii aad raadisay lama helin.</span>
+            <span class="lang-eng" style="display: none;">Sorry, the page you're looking for doesn't exist.</span>
+        </p>
+        <a href="{{ url_for('public.home') }}" class="btn-gold btn-shine">
+            <span class="lang-som">Ku laabo Bogga Hore</span>
+            <span class="lang-eng" style="display: none;">Back to Home</span>
+        </a>
+    </div>
+</section>
+{% endblock %}

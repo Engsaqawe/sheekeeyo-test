@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Reader Account | Sheekeeye.com{% endblock %}
+{% block content %}
+<section class="reader-access-page">
+    <h1>{{ 'Is diiwaangeli' if reader_mode == 'create' else 'Gelitaanka akhristaha' }}</h1>
+    {% with messages = get_flashed_messages() %}
+    {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+    {% endwith %}
+    <button type="button" class="btn-gold" data-reader-auth="{{ reader_mode }}">
+        <i class="fas fa-envelope" aria-hidden="true"></i> Ku sii wad iimaylka
+    </button>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+</section>
+{% endblock %}

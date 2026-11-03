@@ -1,0 +1,90 @@
+{% extends "base_admin.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="admin-page-heading">
+        <h1>{{ 'Pending Stories' if pending else 'Manage Stories' }}</h1>
+        <div class="admin-heading-actions">
+            <button type="button" class="btn btn-primary" data-open-category><i class="fas fa-folder-plus" aria-hidden="true"></i> Add Category</button>
+            <a href="{{ url_for('admin.add_story') }}" class="btn btn-primary"><i class="fas fa-plus" aria-hidden="true"></i> Add New Story</a>
+        </div>
+    </div>
+
+    {% include '_story_filters.html' %}
+    <p class="admin-result-count">{{ 'Pending Stories' if pending else 'Total Stories' }}: <strong>{{ stories.total }}</strong></p>
+
+    <div class="table-scroll">
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="border-bottom: 2px solid #eee; text-align: left;">
+                <th style="padding: 10px;">ID</th>
+                <th style="padding: 10px;">Story</th>
+                <th style="padding: 10px;">Category</th>
+                <th style="padding: 10px;">Submitted By</th>
+                <th style="padding: 10px;">Status</th>
+                <th style="padding: 10px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for story in stories.items %}
+            <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 10px;">{{ story.id }}</td>
+                <td style="padding: 10px;">{% include '_story_preview_link.html' %}</td>
+                <td style="padding: 10px;">{{ story.category.name_eng if story.category else 'None' }}</td>
+                <td style="padding: 10px;">
+                    {% if story.submitter_name %}
+                        {{ story.submitter_name }}<br>
+                        <small>{{ story.submitter_email or '' }}</small>
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                <td style="padding: 10px;">
+                    <span class="badge badge-{{ story.status }}">
+                        {{ story.status|capitalize }}
+                    </span>
+                </td>
+                <td style="padding: 10px;">
+                    <div class="admin-row-actions">
+                        <a href="{{ url_for('admin.edit_story', story_id=story.id) }}" class="admin-icon-btn" title="Edit story" aria-label="Edit story"><i class="fas fa-pen" aria-hidden="true"></i></a>
+                        <button type="button" class="admin-icon-btn admin-danger btn-delete" data-delete-url="{{ url_for('admin.delete_story', story_id=story.id) }}" title="Delete story" aria-label="Delete story"><i class="fas fa-trash-alt" aria-hidden="true"></i></button>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" style="padding: 20px;">{{ 'No pending stories.' if pending else 'No stories yet.' }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+
+    <!-- Pagination -->
+    <div style="margin-top: 30px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
+        {% for page_num in stories.iter_pages() %}
+            {% if page_num %}
+                <a href="{{ url_for('admin.pending_stories' if pending else 'admin.manage_stories', page=page_num, category=selected_category, sort=selected_sort) }}" class="btn {% if page_num == stories.page %}btn-primary{% else %}card{% endif %}" style="padding: 8px 15px;">{{ page_num }}</a>
+            {% else %}
+                <span>...</span>
+            {% endif %}
+        {% endfor %}
+    </div>
+</div>
+<dialog id="adminCategoryDialog" class="admin-content-dialog" aria-labelledby="adminCategoryTitle">
+    <button type="button" class="admin-dialog-close admin-icon-btn" data-close-dialog title="Close" aria-label="Close category form"><i class="fas fa-times" aria-hidden="true"></i></button>
+    <h2 id="adminCategoryTitle">Add Category</h2>
+    <form id="adminCategoryForm" action="{{ url_for('admin.add_category') }}" method="post">
+        {{ category_form.hidden_tag() }}
+        <label for="name_som">Somali name</label>{{ category_form.name_som(required=true) }}
+        <label for="name_eng">English name</label>{{ category_form.name_eng(required=true) }}
+        <div class="admin-dialog-actions"><button type="submit" class="btn btn-primary"><i class="fas fa-plus" aria-hidden="true"></i> Add Category</button></div>
+        <p role="status" id="adminCategoryStatus"></p>
+    </form>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById('{{ "nav-pending" if pending else "nav-stories" }}').classList.add('active');
+
+</script>
+{% endblock %}

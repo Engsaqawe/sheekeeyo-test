@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <!-- HERO (unchanged) -->
+    <section class="hero parallax">
+        <div class="hero-overlay"></div>
+        <div class="hero-pattern"></div>
+        <div class="hero-content" data-aos="fade-up" data-aos-duration="1200">
+            <h1 class="hero-title">
+                <!--insline style here-------------------------------------------------------------------------------------------------------------------->
+                <span class="lang-som" style="font-size: 3.5rem;">Sheekooyinka <span class="gold">Dahabiga</span> ah</span>
+                <span class="lang-eng" style="display: none;">Stories of <span class="gold">Gold</span></span>
+            </h1>
+            <p class="hero-sub">
+                <span class="lang-som">Akhri sheekooyin Soomaali ah: jacayl, diini, qosol iyo xikmad.</span>
+                <span class="lang-eng" style="display: none;">Read Somali stories of love, faith, humor and wisdom.</span>
+            </p>
+            <div class="search-container" data-aos="fade-up" data-aos-delay="400">
+                <form action="{{ url_for('public.search') }}" method="GET">
+                    <input type="search" name="q" class="search-input rotating-search" placeholder="Sheeko jacayl..." aria-label="Raadi / Search" required>
+                    <span class="search-placeholder" aria-hidden="true"></span>
+                    <button type="submit" class="search-btn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+            </div>
+            <a href="#featured" class="btn-gold btn-hover smooth-scroll" style="margin-top: 2rem;">
+                <span class="lang-som">Bilow akhrinta</span>
+                <span class="lang-eng" style="display: none;">Start reading</span>
+            </a>
+        </div>
+        <div class="hero-scroll-indicator">
+            <span></span>
+        </div>
+    </section>
+
+    <!-- PLATFORM STATS -->
+    <section class="stats-section glass-card-flat" data-aos="fade-up">
+        <div class="container stats-grid">
+            <div class="stat-item">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value counter" data-target="{{ stats.users }}">{{ stats.users }}</span>
+                    <p class="stat-label">
+                        <span class="lang-som">Akhristayaal</span>
+                        <span class="lang-eng" style="display: none;">Active Readers</span>
+                    </p>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon"><i class="fas fa-eye"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value counter" data-target="{{ stats.views }}">{{ stats.views }}</span>
+                    <p class="stat-label">
+                        <span class="lang-som">Muuqaalo</span>
+                        <span class="lang-eng" style="display: none;">Views</span>
+                    </p>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon"><i class="fas fa-download"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value counter" data-target="{{ stats.downloads }}">{{ stats.downloads }}</span>
+                    <p class="stat-label">
+                        <span class="lang-som">Downloads</span>
+                        <span class="lang-eng" style="display: none;">Downloads</span>
+                    </p>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon"><i class="fas fa-book-open"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value counter" data-target="{{ stats.stories }}">{{ stats.stories }}</span>
+                    <p class="stat-label">
+                        <span class="lang-som">Sheekooyin</span>
+                        <span class="lang-eng" style="display: none;">Stories</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURED STORIES -->
+    <section id="featured" class="featured-section">
+        <div class="container">
+            <h2 class="section-title" data-aos="fade-right">
+                <span class="lang-som">Sheekooyinka <span class="gold">caanka ah</span></span>
+                <span class="lang-eng" style="display: none;">Featured <span class="gold">stories</span></span>
+            </h2>
+            <div class="card-grid featured-grid">
+            {% for story in featured_stories %}
+            <div class="story-card" data-aos="fade-up">
+                <div class="card-img">
+                    {% if story.image_url %}<img src="{{ story.image_url }}" alt="{{ story.title_eng }}" loading="lazy" decoding="async">{% endif %}
+                </div>
+                <div class="card-content">
+                    {% include '_story_excerpt.html' %}
+                </div>
+                {% include "_story_meta.html" %}
+            </div>
+            {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- ALL STORIES GRID -->
+    {% include "_story_results.html" %}
+
+    <!-- PATTERN DIVIDER (unchanged) -->
+    <div class="pattern-divider">
+        <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z" opacity=".25" fill="{{ 'var(--warm-gold)' }}"></path>
+        </svg>
+    </div>
+
+    <!-- BRAND SHOWCASE (ABOUT) -->
+    <section class="about-showcase">
+        <div class="container">
+            <div class="about-main" data-aos="fade-up">
+                <h2 class="section-title">
+                    <span class="lang-som">Maxaa loo doortay <span class="gold">Sheekeeye.com</span>?</span>
+                    <span class="lang-eng" style="display: none;">Why choose <span class="gold">Sheekeeye.com</span>?</span>
+                </h2>
+                <p class="brand-ad-text">
+                    <span class="lang-som">
+                        Sheekeeye.com waa hoyga rasmiga ah ee hiddaha iyo Sheekooyin Soomaaliyeed. Waxaan dhisnay madal casri ah oo isku xirta jiilalka, si aan u hubino in sheeko kasta oo dhaxalgal ah ay gaarto dunida dacaladeeda. Halkan, dhaqanku kuma eka oo kaliya in la akhriyo; ee waa la dhowraa, la wadaagaa, laguna faanaa.
+                    </span>
+                    <span class="lang-eng" style="display: none;">
+                        Sheekeeye.com is the ultimate home for Somali heritage and folklore. We've built a state-of-the-art platform that bridges generations, ensuring every legacy story reaches all corners of the world. Here, culture isn't just read; it's preserved, shared, and celebrated globally.
+                    </span>
+                </p>
+            </div>
+
+            <div class="feature-cards-grid">
+                <!-- Card 1: Heritage -->
+                <div class="feature-card glass-card-premium" data-aos="fade-up" data-aos-delay="100">
+                    <div class="feature-icon-wrapper">
+                        <i class="fas fa-landmark"></i>
+                    </div>
+                    <h3>
+                        <span class="lang-som">Hiddaha iyo Dhaqanka</span>
+                        <span class="lang-eng" style="display: none;">Cultural Heritage</span>
+                    </h3>
+                    <p>
+                        <span class="lang-som">Waxaan ilaalinaynaa sheekooyinka afka ah, anagoo u beddelayna kayd digital ah oo waara.</span>
+                        <span class="lang-eng" style="display: none;">We safeguard oral narratives, transforming them into a permanent digital legacy.</span>
+                    </p>
+                </div>
+
+                <!-- Card 2: Digital Archive -->
+                <div class="feature-card glass-card-premium" data-aos="fade-up" data-aos-delay="200">
+                    <div class="feature-icon-wrapper">
+                        <i class="fas fa-cloud-download-alt"></i>
+                    </div>
+                    <h3>
+                        <span class="lang-som">Kaydka Casriga ah</span>
+                        <span class="lang-eng" style="display: none;">Modern Archive</span>
+                    </h3>
+                    <p>
+                        <span class="lang-som">Ka akhriso meel kasta iyo markasta, adigoo heli kara sheekooyinka ugu xiisaha badan.</span>
+                        <span class="lang-eng" style="display: none;">Read from anywhere on any device, with access to the most captivating stories.</span>
+                    </p>
+                </div>
+
+                <!-- Card 3: Community -->
+                <div class="feature-card glass-card-premium" data-aos="fade-up" data-aos-delay="300">
+                    <div class="feature-icon-wrapper">
+                        <i class="fas fa-users-cog"></i>
+                    </div>
+                    <h3>
+                        <span class="lang-som">Isku xirka Bulshada</span>
+                        <span class="lang-eng" style="display: none;">Active Community</span>
+                    </h3>
+                    <p>
+                        <span class="lang-som">Ku biir kumannaan akhristayaal ee  dhiibo ra'yigaaga, oo bandhig sheekooyinka lana xiriir dadka kale ee xiiseeya dhaqanka.</span>
+                        <span class="lang-eng" style="display: none;">Join thousands of readers, share your thoughts, and connect with fellow culture enthusiasts.</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS / LATEST COMMENTS -->
+    {% if latest_comments %}
+    <section class="testimonials-section">
+        <div class="container">
+            <h2 class="section-title" data-aos="fade-up">
+                <span class="lang-som">Waxa ay Akhristayaashu leeyihiin</span>
+                <span class="lang-eng" style="display: none;">What Our Readers Say</span>
+            </h2>
+            <div class="testimonials-grid">
+                {% for comment in latest_comments %}
+                <div class="testimonial-card glass-card" data-aos="fade-up" data-aos-delay="{{ loop.index * 100 }}">
+                    <div class="quote-icon"><i class="fas fa-quote-left"></i></div>
+                    <p class="testimonial-text">{{ comment.content|truncate(120) }}</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">{{ comment.user.full_name[0]|upper }}</div>
+                        <div class="author-info">
+                            <h5>{{ comment.user.full_name }}</h5>
+                            <p>Reader</p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Stats Counter Animation
+        const counters = document.querySelectorAll('.counter');
+        const speed = 200;
+
+        const startCounters = () => {
+            counters.forEach(counter => {
+                const updateCount = () => {
+                    const target = +counter.getAttribute('data-target');
+                    const count = +counter.innerText;
+                    const inc = target / speed;
+
+                    if (count < target) {
+                        counter.innerText = Math.ceil(count + inc);
+                        setTimeout(updateCount, 1);
+                    } else {
+                        counter.innerText = target;
+                    }
+                };
+                updateCount();
+            });
+        };
+
+        // Trigger counters when in view
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    startCounters();
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        const statsSection = document.querySelector('.stats-section');
+        if (statsSection) observer.observe(statsSection);
+    });
+</script>
+{% endblock %}

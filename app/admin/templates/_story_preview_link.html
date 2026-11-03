@@ -1,0 +1,1 @@
+<a href="{{ url_for('admin.edit_story', story_id=story.id) }}" class="admin-text-preview" data-story-preview="{{ url_for('admin.story_preview', story_id=story.id) }}" aria-label="Read full story by {{ story.submitter_name or 'Admin' }}">{{ (story.content_som or story.content_eng or '')|striptags|truncate(95, true) }}</a>

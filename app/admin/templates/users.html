@@ -1,0 +1,41 @@
+{% extends "base_admin.html" %}
+
+{% block title %}Manage Users – Sheekeeye Admin{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h1><i class="fas fa-users"></i> Registered Users</h1>
+    <p>Manage and view all registered platform users</p>
+</div>
+
+<div class="glass-card admin-table-container">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Admin</th>
+                <th>Sign-in Method</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td>{{ user.id }}</td>
+                <td>{{ user.full_name }}</td>
+                <td>{{ user.email }}</td>
+                <td>
+                    {% if user.is_admin %}
+                    <span class="status-badge live">Admin</span>
+                    {% else %}
+                    <span class="status-badge draft">User</span>
+                    {% endif %}
+                </td>
+                <td>{{ 'Username and password' if user.is_admin else 'Email verification code' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ legal_title }} | Sheekeeye.com{% endblock %}
+{% block content %}
+<main class="legal-page container">
+    <header>
+        <h1><span class="lang-som">{{ legal_title_som }}</span><span class="lang-eng" style="display: none;">{{ legal_title }}</span></h1>
+        <p class="legal-draft"><span class="lang-som">Qabyo dib loo eegayo | 3 Oktoobar 2026</span><span class="lang-eng" style="display: none;">Draft for review | 3 October 2026</span></p>
+    </header>
+    <article>{% block legal_body %}{% endblock %}</article>
+</main>
+{% if request.args.get('embed') == '1' %}
+<style>
+    .navbar, .floating-tools, body > footer { display: none; }
+    .legal-page { padding-top: 64px; }
+</style>
+{% endif %}
+{% endblock %}

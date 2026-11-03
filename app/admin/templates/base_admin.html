@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Dashboard – Sheekeeye.com{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --topbar-height: 70px;
+            --primary-color: #d4af37;
+            --bg-color: #f8f9fa;
+            --dark-color: #1a1a1a;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            display: flex;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background-color: var(--dark-color);
+            color: var(--white);
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .sidebar-brand {
+            padding: 20px;
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--primary-color);
+            text-decoration: none;
+            display: block;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin-top: 30px;
+        }
+
+        .sidebar-menu li a {
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .sidebar-menu li a:hover, .sidebar-menu li a.active {
+            background-color: rgba(212, 175, 55, 0.1);
+            color: var(--primary-color);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .sidebar-menu li a i {
+            margin-right: 15px;
+            width: 20px;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            width: calc(100% - var(--sidebar-width));
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: var(--topbar-height);
+            background-color: var(--white);
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 0 30px;
+            gap: 24px;
+        }
+
+        .pending-badge { margin-left: auto; background: var(--primary-color); color: #1a1a1a; padding: 2px 7px; border-radius: 4px; font-size: 12px; }
+        .admin-notifications { position: relative; }
+        .admin-notifications summary { list-style: none; cursor: pointer; position: relative; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; color: #0a2647; }
+        .admin-notifications summary::-webkit-details-marker { display: none; }
+        .admin-notifications .pending-badge { position: absolute; top: 0; right: -8px; }
+        .notification-menu { position: absolute; right: 0; top: 48px; width: min(330px, 80vw); background: white; border: 1px solid #ddd; border-radius: 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); z-index: 20; }
+        .notification-menu h3, .notification-menu p { font-size: 14px; margin: 16px; }
+        .notification-menu a { display: block; padding: 12px 16px; color: #0a2647; text-decoration: none; border-top: 1px solid #eee; overflow-wrap: anywhere; }
+        .notification-menu a:hover { background: #f8f9fa; }
+        .notification-menu small { display: block; color: #666; }
+        input, textarea, select { box-sizing: border-box; }
+        .table-scroll { overflow-x: auto; }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .content-body {
+            padding: 30px;
+        }
+
+        .card {
+            background-color: var(--white);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary { background-color: var(--primary-color); color: var(--white); }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-danger { background-color: #dc3545; color: var(--white); }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .alert-error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .alert-success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+
+        form div { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: 600; }
+        input[type="text"], input[type="password"], textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: inherit;
+        }
+
+        /* Status Badges */
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .badge-published { background: #d4edda; color: #155724; }
+        .badge-draft { background: #fff3cd; color: #856404; }
+    </style>
+    {% block extra_head %}{% endblock %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin-responsive.css', v='20261006-r1') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+<body>
+    <button type="button" id="adminMenuOverlay" class="admin-menu-overlay" aria-label="Close navigation" tabindex="-1"></button>
+    <div class="sidebar" id="adminSidebar" role="navigation" aria-label="Admin navigation">
+        <button type="button" id="adminMenuClose" class="admin-menu-close" title="Close navigation" aria-label="Close navigation"><i class="fas fa-times" aria-hidden="true"></i></button>
+        <a href="{{ url_for('admin.dashboard') }}" class="sidebar-brand">Sheekeeye Admin</a>
+        <ul class="sidebar-menu">
+            <li><a href="{{ url_for('admin.dashboard') }}" id="nav-dashboard"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+            <li><a href="{{ url_for('admin.manage_stories') }}" id="nav-stories"><i class="fas fa-book"></i> Manage Stories</a></li>
+            <li><a href="{{ url_for('admin.pending_stories') }}" id="nav-pending"><i class="fas fa-clock" aria-hidden="true"></i> Pending Stories <span class="pending-badge">{{ pending_count }}</span></a></li>
+            <li><a href="{{ url_for('admin.manage_users') }}" id="nav-users"><i class="fas fa-users"></i> Manage Users</a></li>
+            <li><a href="{{ url_for('admin.interactions') }}" id="nav-interactions"><i class="fas fa-comments"></i> Interactions</a></li>
+            <li><a href="{{ url_for('admin.feedback') }}" id="nav-feedback"><i class="fas fa-comment-dots"></i> Feedback</a></li>
+            <li><a href="{{ url_for('admin.audit_logs') }}" id="nav-audit"><i class="fas fa-history" aria-hidden="true"></i> Audit Logs</a></li>
+            <li><a href="{{ url_for('admin.messages') }}" id="nav-messages"><i class="fas fa-envelope"></i> Messages <span class="pending-badge" data-unread-message-count>{{ unread_messages.count }}</span></a></li>
+            <li><a href="{{ url_for('public.home') }}" target="_blank"><i class="fas fa-external-link-alt"></i> View Site</a></li>
+            <li><a href="{{ url_for('admin.logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <header class="topbar">
+            <button type="button" id="adminMenuToggle" class="admin-menu-toggle" title="Open navigation" aria-label="Open navigation" aria-expanded="false" aria-controls="adminSidebar"><i class="fas fa-bars" aria-hidden="true"></i></button>
+            <details class="admin-notifications">
+                <summary title="Notifications" data-pending-count="{{ pending_count }}" aria-label="Notifications: {{ pending_count }} pending stories, {{ unread_messages.count }} unread messages">
+                    <i class="far fa-bell" aria-hidden="true"></i>
+                    <span class="pending-badge" id="notificationTotal" {% if not (pending_count + unread_messages.count) %}hidden{% endif %}>{{ pending_count + unread_messages.count }}</span>
+                </summary>
+                <div class="notification-menu">
+                    <h3>Pending stories ({{ pending_count }})</h3>
+                    {% for item in pending_notifications %}
+                    <a href="{{ url_for('admin.edit_story', story_id=item.id) }}">{{ (item.content_som or item.content_eng or '')|striptags|truncate(80, true) }}<small>{{ item.submitter_name or 'Admin draft' }}</small></a>
+                    {% else %}<p>No stories waiting for review.</p>{% endfor %}
+                    <a href="{{ url_for('admin.pending_stories') }}">View pending stories</a>
+                    <h3>Unread messages (<span data-unread-message-count>{{ unread_messages.count }}</span>)</h3>
+                    <div id="messageNotifications">
+                        {% for item in unread_messages['items'] %}<button type="button" class="notification-message" data-message-id="{{ item.id }}">{{ item.name }}<small>{{ item.preview }}</small></button>
+                        {% else %}<p>No unread messages.</p>{% endfor %}
+                    </div>
+                    <a href="{{ url_for('admin.messages') }}">View all messages</a>
+                </div>
+            </details>
+            <div class="user-info">
+                <span>Welcome, <strong>{{ current_user.username }}</strong></span>
+                <i class="fas fa-user-circle fa-2x"></i>
+            </div>
+        </header>
+
+        <main class="content-body">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    <dialog id="adminMessageDialog" aria-labelledby="adminMessageTitle" data-messages-url="{{ url_for('admin.messages') }}" data-notifications-url="{{ url_for('admin.message_notifications') }}">
+        <button type="button" id="adminMessageClose" class="message-close" title="Close message" aria-label="Close message"><i class="fas fa-times" aria-hidden="true"></i></button>
+        <h2 id="adminMessageTitle">Message</h2>
+        <p id="adminMessageSender"></p><small id="adminMessageDate"></small>
+        <p id="adminMessageBody"></p>
+        <p id="adminMessageHistory" hidden></p>
+        <form id="adminMessageReplyForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="adminMessageReply">Reply</label>
+            <textarea id="adminMessageReply" name="reply" rows="4" maxlength="2000" required></textarea>
+            <div class="message-buttons">
+                <button type="button" id="adminMessageRead"><i class="fas fa-check" aria-hidden="true"></i> Mark as Read</button>
+                <button type="submit" id="adminMessageSend"><i class="fas fa-paper-plane" aria-hidden="true"></i> Send Reply</button>
+            </div>
+        </form>
+        <p id="adminMessageStatus" role="status" aria-live="polite"></p>
+    </dialog>
+    <style>
+        .message-preview { border:0; background:transparent; color:var(--dark-color); font:inherit; text-align:left; cursor:pointer; white-space:pre-wrap; overflow-wrap:anywhere; padding:8px 0; width:100%; }
+        .message-preview:hover { text-decoration:underline; }
+        .notification-message { display:block; width:100%; padding:10px; text-align:left; border:0; background:transparent; color:var(--dark-color); font:inherit; cursor:pointer; overflow-wrap:anywhere; }
+        .notification-message:hover { background:var(--bg-color); }
+        .notification-message small { display:block; margin-top:4px; color:#607181; }
+        #adminMessageDialog { box-sizing:border-box; margin:auto; width:min(560px,calc(100% - 32px)); max-height:calc(100dvh - 32px); overflow-y:auto; padding:28px; border:1px solid #dde2e7; border-radius:8px; color:var(--dark-color); background:var(--white); }
+        #adminMessageDialog::backdrop { background:rgba(0,0,0,0.45); }
+        #adminMessageDialog h2 { font-size:1.35rem; padding-right:28px; margin-bottom:12px; }
+        .message-close { position:absolute; right:12px; top:12px; border:0; background:transparent; color:inherit; width:32px; height:32px; cursor:pointer; }
+        #adminMessageBody,#adminMessageHistory { white-space:pre-wrap; overflow-wrap:anywhere; padding:16px 0; line-height:1.6; }
+        #adminMessageSender { overflow-wrap:anywhere; }
+        #adminMessageHistory { border-top:1px solid #dde2e7; color:#607181; }
+        #adminMessageReply { box-sizing:border-box; display:block; width:100%; margin:8px 0 16px; padding:10px; font:inherit; border:1px solid #dde2e7; border-radius:4px; resize:vertical; }
+        .message-buttons { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+        .message-buttons button { padding:10px 14px; border:1px solid #dde2e7; border-radius:4px; background:var(--bg-color); color:var(--dark-color); font:inherit; cursor:pointer; }
+        #adminMessageSend { background:var(--primary-color); color:var(--dark-color); }
+        .message-buttons button:disabled { opacity:0.6; cursor:default; }
+        #adminMessageStatus { margin-top:12px; overflow-wrap:anywhere; }
+        .pending-badge[hidden] { display:none; }
+    </style>
+    <dialog id="adminContentDialog" class="admin-content-dialog" aria-labelledby="adminContentTitle">
+        <button type="button" class="admin-dialog-close admin-icon-btn" data-close-dialog title="Close" aria-label="Close preview"><i class="fas fa-times" aria-hidden="true"></i></button>
+        <h2 id="adminContentTitle">Story</h2>
+        <p id="adminContentMeta"></p>
+        <p id="adminContentStatus" role="status"></p>
+        <div id="adminContentBody"></div>
+        <div class="admin-dialog-actions">
+            <button type="button" class="btn" data-close-dialog>Close</button>
+            <a id="adminPreviewEdit" class="admin-icon-btn" title="Edit story" aria-label="Edit story" hidden><i class="fas fa-pen" aria-hidden="true"></i></a>
+            <button type="button" id="adminPreviewDelete" class="admin-icon-btn admin-danger btn-delete" title="Delete story" aria-label="Delete story" hidden><i class="fas fa-trash-alt" aria-hidden="true"></i></button>
+        </div>
+    </dialog>
+    <script src="{{ url_for('static', filename='js/admin-content.js', v='20261006-r1') }}"></script>
+    <script src="{{ url_for('static', filename='js/admin-messages.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/admin-layout.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

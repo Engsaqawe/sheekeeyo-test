@@ -1,0 +1,78 @@
+{% extends "base_admin.html" %}
+
+{% block content %}
+<h1 class="mb-4">Admin Dashboard</h1>
+{% include '_story_filters.html' %}
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 20px;">
+    <div class="card" style="border-top: 4px solid #087f8c;">
+        <h3 style="margin-top: 0; color: #666; font-size: 1rem;"><i class="fas fa-users" aria-hidden="true"></i> Total Visitors</h3>
+        <p id="totalVisitors" style="font-size: 28px; font-weight: 900; margin: 0;">{{ total_visitors }}</p>
+    </div>
+    <div class="card" style="border-top: 4px solid #28a745;">
+        <h3 style="margin-top: 0; color: #666; font-size: 1rem;"><i class="fas fa-calendar-day" aria-hidden="true"></i> Today's Visitors</h3>
+        <p id="todayVisitors" style="font-size: 28px; font-weight: 900; margin: 0;">{{ today_visitors }}</p>
+    </div>
+    <div class="card" style="border-top: 4px solid var(--primary-color);">
+        <h3 style="margin-top: 0; color: #666; font-size: 1rem;">Total Stories</h3>
+        <p id="totalStories" style="font-size: 28px; font-weight: 900; margin: 0;">{{ total_stories }}</p>
+    </div>
+    <div class="card" style="border-top: 4px solid #28a745;">
+        <h3 style="margin-top: 0; color: #666; font-size: 1rem;">Total Views</h3>
+        <p style="font-size: 28px; font-weight: 900; margin: 0;">{{ total_views }}</p>
+    </div>
+    <div class="card" style="border-top: 4px solid #17a2b8;">
+        <h3 style="margin-top: 0; color: #666; font-size: 1rem;">Categories</h3>
+        <p style="font-size: 28px; font-weight: 900; margin: 0;">{{ total_categories }}</p>
+    </div>
+    <div class="card" style="border-top: 4px solid #6f42c1;">
+        <h3 style="margin-top: 0; color: #666; font-size: 1rem;">Users</h3>
+        <p style="font-size: 28px; font-weight: 900; margin: 0;">{{ total_users }}</p>
+    </div>
+    <div class="card" style="border-top: 4px solid #fd7e14;">
+        <h3 style="margin-top: 0; color: #666; font-size: 1rem;">Interactions</h3>
+        <p style="font-size: 28px; font-weight: 900; margin: 0;">{{ total_interactions }}</p>
+    </div>
+</div>
+
+<div class="card">
+    <h2>{{ 'Oldest Stories' if selected_sort == 'oldest' else 'Recent Stories' }}</h2>
+    <div class="table-scroll">
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="border-bottom: 2px solid #eee; text-align: left;">
+                <th style="padding: 10px;">ID</th>
+                <th style="padding: 10px;">Story</th>
+                <th style="padding: 10px;">Status</th>
+                <th style="padding: 10px;">Views</th>
+                <th style="padding: 10px;">Created At</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for story in recent_stories %}
+            <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 10px;">{{ story.id }}</td>
+                <td style="padding: 10px;">{% include '_story_preview_link.html' %}</td>
+                <td style="padding: 10px;">
+                    <span class="badge badge-{{ story.status }}">
+                        {{ story.status|capitalize }}
+                    </span>
+                </td>
+                <td style="padding: 10px;">{{ story.views }}</td>
+                <td style="padding: 10px;">{{ story.created_at.strftime('%Y-%m-%d') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    <div style="margin-top: 20px;">
+        <a href="{{ url_for('admin.manage_stories', category=selected_category, sort=selected_sort) }}" class="btn btn-primary">View All Stories</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById('nav-dashboard').classList.add('active');
+</script>
+{% endblock %}

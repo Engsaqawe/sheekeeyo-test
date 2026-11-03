@@ -1,0 +1,24 @@
+{% extends 'base_admin.html' %}
+{% block title %}Feedback - Sheekeeye Admin{% endblock %}
+{% block content %}
+<div class="admin-header"><h1><i class="fas fa-comment-dots" aria-hidden="true"></i> Feedback</h1></div>
+<div class="admin-table-container" style="overflow-x:auto;">
+    <table class="admin-table">
+        <thead><tr><th>Reader</th><th>Reason</th><th>Date</th></tr></thead>
+        <tbody>
+        {% for item in feedback.items %}
+        <tr>
+            <td>{{ item.user.full_name }}</td>
+            <td><button type="button" class="admin-text-preview" data-feedback-preview="feedback-{{ item.id }}" data-reader="{{ item.user.full_name }}" data-date="{{ (item.created_at + somalia_offset).strftime('%d/%m/%Y') }}">{{ item.reason|truncate(95, true) }}</button><template id="feedback-{{ item.id }}">{{ item.reason }}</template></td>
+            <td>{{ (item.created_at + somalia_offset).strftime('%d/%m/%Y') }}</td>
+        </tr>
+        {% else %}<tr><td colspan="3">No feedback yet.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>
+<nav aria-label="Feedback pages" style="display:flex;gap:20px;margin-top:20px;">
+    {% if feedback.has_prev %}<a href="{{ url_for('admin.feedback', page=feedback.prev_num) }}">Previous</a>{% endif %}
+    <span>Page {{ feedback.page }} of {{ feedback.pages or 1 }}</span>
+    {% if feedback.has_next %}<a href="{{ url_for('admin.feedback', page=feedback.next_num) }}">Next</a>{% endif %}
+</nav>
+{% endblock %}
